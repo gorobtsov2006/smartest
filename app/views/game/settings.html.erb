@@ -1,0 +1,87 @@
+<style>
+  .settings-container {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    margin-top: 50px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+  }
+  
+  .form-select {
+    border-radius: 10px;
+    border: 2px solid #e2e8f0;
+    padding: 15px;
+    font-size: 1.1rem;
+    width: 100%;
+    transition: all 0.3s;
+  }
+  
+  .form-select:focus {
+    border-color: #4361ee;
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+  }
+  
+  .save-btn {
+    background: linear-gradient(to right, #4cc9f0, #4361ee);
+    border: none;
+    border-radius: 50px;
+    padding: 15px 40px;
+    font-size: 1.2rem;
+    color: white;
+    font-weight: bold;
+    transition: all 0.3s;
+    cursor: pointer;
+    margin-top: 20px;
+  }
+  
+  .save-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(76, 201, 240, 0.4);
+  }
+  
+  .back-btn {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    background: #e2e8f0;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #333;
+    font-size: 1.5rem;
+  }
+</style>
+
+<a href="<%= root_path %>" class="back-btn">←</a>
+
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="settings-container">
+        <h2 class="text-center mb-4">⚙️ Настройки</h2>
+        
+        <form action="/settings/update" method="post">
+          <input type="hidden" name="_method" value="patch">
+          <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+          
+          <div class="mb-4">
+            <label class="form-label mb-2" style="font-weight: bold; color: #4361ee;">Время на раунд</label>
+            <select name="time_limit" class="form-select">
+              <option value="30" <%= 'selected' if @game.time_limit == 30 %>>30 секунд (5 вопросов)</option>
+              <option value="40" <%= 'selected' if @game.time_limit == 40 %>>40 секунд (7 вопросов)</option>
+              <option value="60" <%= 'selected' if @game.time_limit == 60 %>>60 секунд (10 вопросов)</option>
+            </select>
+          </div>
+          
+          <div class="text-center">
+            <button type="submit" class="save-btn">СОХРАНИТЬ</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

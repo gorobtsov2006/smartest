@@ -1,0 +1,168 @@
+<style>
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  .full-screen-center {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .question-container {
+    background: white;
+    border-radius: 25px;
+    padding: 60px 40px;
+    box-shadow: 0 15px 50px rgba(0,0,0,0.25);
+    width: 100%;
+    max-width: 900px;
+    position: relative;
+  }
+
+  .question-number {
+    position: absolute;
+    top: 30px;
+    left: 30px;
+    color: #6c757d;
+    font-size: 1.3rem;
+    font-weight: 500;
+  }
+
+  .timer {
+    font-size: 5rem;
+    font-weight: bold;
+    color: #4361ee;
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .timer.low-time {
+    color: #e63946;
+    animation: pulse 1s infinite;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+
+  .question-text {
+    font-size: 2.2rem;
+    text-align: center;
+    line-height: 1.4;
+    margin: 50px 0;
+  }
+
+  .answer-hint {
+    color: #6c757d;
+    font-style: italic;
+    font-size: 1.5rem;
+    text-align: center;
+    margin: 40px 0;
+  }
+
+  .answer-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 50px;
+    margin-top: 50px;
+  }
+
+  .btn-correct {
+    background: linear-gradient(to right, #38b000, #70e000);
+    color: white;
+    padding: 20px 80px;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.6rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn-correct:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(56,176,0,0.4);
+  }
+
+  .btn-incorrect {
+    background: linear-gradient(to right, #e63946, #ff686b);
+    color: white;
+    padding: 20px 80px;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.6rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn-incorrect:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(230,57,70,0.4);
+  }
+</style>
+
+<div class="full-screen-center">
+  <div class="question-container text-center position-relative">
+    <!-- Номер вопроса в левом верхнем углу -->
+    <div class="question-number">
+      <%= @current_question_index + 1 %> / <%= @game.questions_per_round %>
+    </div>
+
+    <!-- Таймер -->
+    <div class="timer" id="timer">
+      <%= @time_left %> сек
+    </div>
+
+    <!-- Вопрос -->
+    <div class="question-text">
+      <%= @question["question"] %>
+    </div>
+
+    <!-- Подсказка с ответом -->
+    <div class="answer-hint">
+      Ответ: (<span style="color: #4361ee; font-weight: bold;"><%= @question["answer"] %></span>)
+    </div>
+
+    <!-- Кнопки -->
+    <div class="answer-buttons">
+      <form action="<%= answer_path %>" method="post" data-turbo="false">
+        <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+        <input type="hidden" name="correct" value="true">
+        <button type="submit" class="btn-correct">✅ ВЕРНО</button>
+      </form>
+
+      <form action="<%= answer_path %>" method="post" data-turbo="false">
+        <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+        <input type="hidden" name="correct" value="false">
+        <button type="submit" class="btn-incorrect">❌ НЕВЕРНО</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  let timeLeft = <%= @time_left %>;
+  const timerElement = document.getElementById('timer');
+
+  const countdown = setInterval(() => {
+    timeLeft--;
+    timerElement.textContent = timeLeft + ' сек';
+
+    if (timeLeft <= 10) {
+      timerElement.classList.add('low-time');
+    }
+
+    if (timeLeft <= 0) {
+      clearInterval(countdown);
+      document.querySelector('.btn-incorrect').closest('form').submit();
+    }
+  }, 1000);
+</script>

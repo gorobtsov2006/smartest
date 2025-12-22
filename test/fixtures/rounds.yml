@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  questions_answered: 1
+  correct_answers: 1
+  started_at: 2025-12-22 12:24:06
+  finished_at: 2025-12-22 12:24:06
+  game: one
+  player: one
+  category: one
+
+two:
+  questions_answered: 1
+  correct_answers: 1
+  started_at: 2025-12-22 12:24:06
+  finished_at: 2025-12-22 12:24:06
+  game: two
+  player: two
+  category: two

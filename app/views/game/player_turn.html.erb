@@ -1,0 +1,147 @@
+<style>
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  .full-screen-center {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .card-container {
+    background: white;
+    border-radius: 25px;
+    padding: 50px 40px;
+    box-shadow: 0 15px 50px rgba(0,0,0,0.25);
+    width: 100%;
+    max-width: 900px;
+  }
+
+  .player-highlight {
+    background: linear-gradient(to right, #4361ee, #3a0ca3);
+    color: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 40px;
+  }
+
+  .rating-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 40px;
+  }
+
+  .rating-table th {
+    background: #f8f9fa;
+    padding: 15px;
+    text-align: left;
+    border-bottom: 2px solid #dee2e6;
+  }
+
+  .rating-table td {
+    padding: 15px;
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+  }
+
+  .category-btn {
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 15px;
+    padding: 25px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: bold;
+    color: #4361ee;
+    font-size: 1.2rem;
+  }
+
+  .category-btn:hover {
+    background: #4361ee;
+    color: white;
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(67, 97, 238, 0.3);
+  }
+
+  .category-btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #f8f9fa;
+  }
+
+  .back-btn {
+    position: fixed;
+    top: 30px;
+    left: 30px;
+    background: rgba(255,255,255,0.95);
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #333;
+    font-size: 1.8rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    z-index: 1000;
+  }
+</style>
+
+<a href="<%= root_path %>" class="back-btn">←</a>
+
+<div class="full-screen-center">
+  <div class="card-container">
+    <div class="player-highlight">
+      <h2>🎯 Сейчас отвечает: <strong><%= @player.name %></strong></h2>
+    </div>
+
+    <h4 class="mb-4">📊 Таблица рейтинга:</h4>
+    <table class="rating-table">
+      <thead>
+        <tr>
+          <th>Игрок</th>
+          <th>Очки</th>
+          <th>Раунды</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @game.players.order(score: :desc).each do |player| %>
+          <tr>
+            <td>
+              <%= player.name %>
+              <% if player == @player %> ⭐ <% end %>
+            </td>
+            <td><strong><%= player.score %></strong></td>
+            <td><%= player.rounds.where(game: @game).count %> / 3</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <h4 class="mb-4">📚 Выберите категорию:</h4>
+    <div class="category-grid">
+      <% @available_categories.each do |category| %>
+        <form action="<%= select_category_path(id: @player.id) %>" method="post">
+          <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+          <input type="hidden" name="category_id" value="<%= category.id %>">
+          <button type="submit" class="category-btn">
+            <%= category.name %>
+          </button>
+        </form>
+      <% end %>
+    </div>
+  </div>
+</div>

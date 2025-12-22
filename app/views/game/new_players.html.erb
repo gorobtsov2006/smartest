@@ -1,0 +1,232 @@
+<style>
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  .full-screen-center {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .card-container {
+    background: white;
+    border-radius: 25px;
+    padding: 50px 40px;
+    box-shadow: 0 15px 50px rgba(0,0,0,0.25);
+    width: 100%;
+    max-width: 700px;
+    box-sizing: border-box;
+  }
+
+  h2 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .text-muted {
+    font-size: 1.3rem;
+  }
+
+  .player-input-wrapper {
+    position: relative;
+    margin-bottom: 25px;
+  }
+
+  .player-input {
+    border-radius: 12px;
+    border: 2px solid #e2e8f0;
+    padding: 18px 50px 18px 20px;
+    font-size: 1.3rem;
+    width: 100%;
+    box-sizing: border-box;
+    transition: all 0.3s;
+  }
+
+  .player-input:focus {
+    border-color: #4361ee;
+    box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.2);
+    outline: none;
+  }
+
+  .add-btn {
+    background: #e2e8f0;
+    border: none;
+    border-radius: 50%;
+    width: 65px;
+    height: 65px;
+    font-size: 2rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .add-btn:hover {
+    background: #cbd5e0;
+    transform: scale(1.1);
+  }
+
+  .add-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .start-game-btn {
+    background: linear-gradient(to right, #4cc9f0, #4361ee);
+    border: none;
+    border-radius: 50px;
+    padding: 20px 80px;
+    font-size: 1.5rem;
+    color: white;
+    font-weight: bold;
+    transition: all 0.3s;
+    cursor: pointer;
+    margin-top: 40px;
+  }
+
+  .start-game-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .start-game-btn:hover:not(:disabled) {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(76, 201, 240, 0.4);
+  }
+
+  .back-btn {
+    position: fixed;
+    top: 30px;
+    left: 30px;
+    background: rgba(255,255,255,0.95);
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #333;
+    font-size: 1.8rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    z-index: 1000;
+  }
+
+  .delete-player {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #dc3545;
+    font-size: 2.2rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+  }
+</style>
+
+<a href="<%= root_path %>" class="back-btn">←</a>
+
+<div class="full-screen-center">
+  <div class="card-container text-center">
+    <h2 class="mb-4">👥 Добавьте игроков</h2>
+    <p class="text-muted mb-5" style="font-size: 1.3rem;">От 2 до 5 участников</p>
+    
+    <form action="<%= players_path %>" method="post" id="players-form">
+      <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+      
+      <div id="players-list" class="mb-5">
+        <div class="player-input-wrapper">
+          <input type="text" name="players[]" class="player-input" placeholder="Игрок 1" required>
+        </div>
+        <div class="player-input-wrapper">
+          <input type="text" name="players[]" class="player-input" placeholder="Игрок 2" required>
+        </div>
+      </div>
+      
+      <div class="d-flex justify-content-center align-items-center gap-4 mb-5">
+        <button type="button" id="add-player" class="add-btn">+</button>
+        <div class="text-muted" style="font-size: 1.3rem;" id="player-count">Игроков: 2/5</div>
+      </div>
+      
+      <button type="submit" id="start-game" class="start-game-btn" disabled>ПОЕХАЛИ!</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  let playerCount = 2;
+  const maxPlayers = 5;
+
+  const playersList = document.getElementById('players-list');
+  const addBtn = document.getElementById('add-player');
+  const startBtn = document.getElementById('start-game');
+
+  function updateUI() {
+    addBtn.style.display = (playerCount >= maxPlayers) ? 'none' : 'block';
+
+    const inputs = document.querySelectorAll('.player-input');
+    inputs.forEach((input, index) => {
+      input.placeholder = `Игрок ${index + 1}`;
+
+      const wrapper = input.parentElement;
+      const oldDelete = wrapper.querySelector('.delete-player');
+      if (oldDelete) oldDelete.remove();
+
+      if (index >= 2) {
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'delete-player';
+        deleteBtn.innerHTML = '×';
+        deleteBtn.onclick = () => {
+          wrapper.remove();
+          playerCount--;
+          updateUI();
+          updateButton();
+        };
+        wrapper.appendChild(deleteBtn);
+      }
+    });
+
+    updateButton();
+  }
+
+  function updateButton() {
+    const inputs = document.querySelectorAll('.player-input');
+    const allFilled = Array.from(inputs).every(input => input.value.trim() !== '');
+    startBtn.disabled = !(allFilled && playerCount >= 2);
+    document.getElementById('player-count').textContent = `Игроков: ${playerCount}/${maxPlayers}`;
+  }
+
+  addBtn.addEventListener('click', () => {
+    if (playerCount < maxPlayers) {
+      playerCount++;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'player-input-wrapper';
+
+      const newInput = document.createElement('input');
+      newInput.type = 'text';
+      newInput.name = 'players[]';
+      newInput.className = 'player-input';
+      newInput.placeholder = `Игрок ${playerCount}`;
+      newInput.required = true;
+      newInput.addEventListener('input', updateButton);
+
+      wrapper.appendChild(newInput);
+      playersList.appendChild(wrapper);
+      updateUI();
+    }
+  });
+
+  document.querySelectorAll('.player-input').forEach(input => {
+    input.addEventListener('input', updateButton);
+  });
+
+  updateUI();
+</script>
