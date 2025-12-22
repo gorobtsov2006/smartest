@@ -1,24 +1,20 @@
-# README
+# Самый умный
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Интеллектуальная игра на эрудицию и скорость для 2–5 игроков.  
+Аналог передачи «Самый умный» — выбирайте категории, отвечайте на вопросы за время, зарабатывайте очки!
 
-Things you may want to cover:
+## Как играть
 
-* Ruby version
+1. На главной странице нажмите **«НАЧАТЬ ИГРУ»**
+2. Добавьте 2–5 игроков (кнопка «+» для добавления, «×» для удаления лишних)
+3. Каждый игрок по очереди выбирает категорию
+4. Отвечает на 5–10 вопросов (зависит от настроек времени)
+5. Ведущий нажимает «Верно» или «Неверно»
+6. После всех раундов показывается таблица с победителем и мелодией!
 
-* System dependencies
+## Технологии
 
-* Configuration
-
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+- Ruby on Rails 8.1
+- SQLite (для разработки)
+- Bootstrap (стили)
+- JavaScript (таймер, динамика полей)
