@@ -16,5 +16,4 @@
 
 - Ruby on Rails 8.1
 - SQLite (для разработки)
-- Bootstrap (стили)
 - JavaScript (таймер, динамика полей)
